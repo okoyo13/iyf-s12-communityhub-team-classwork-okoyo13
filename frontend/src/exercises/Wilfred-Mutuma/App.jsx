@@ -1,16 +1,22 @@
+
 import "./styles.css";
+import { useState } from "react";
+
 import Layout from "./components/Layout";
-import PostCard from "./components/PostCard";
-import Button from "./components/Button";
+import LikeButton from "./components/LikeButton";
+import CreatePost from "./components/CreatePost";
+import Stats from "./components/Stats";
+import PostList from "./components/PostList";
 
 function App() {
-  const posts = [
+  const [posts, setPosts] = useState([
     {
       id: 1,
       title: "Getting Started with React",
       excerpt: "Components are just functions that return markup.",
       author: "Amina",
       date: "Jan 15, 2026",
+      likes: 0,
     },
     {
       id: 2,
@@ -18,6 +24,7 @@ function App() {
       excerpt: "It stopped being magic once I understood the main axis.",
       author: "Brian",
       date: "Jan 14, 2026",
+      likes: 0,
     },
     {
       id: 3,
@@ -25,29 +32,69 @@ function App() {
       excerpt: "Three clicks in GitHub Pages and it was live on the internet.",
       author: "Cynthia",
       date: "Jan 13, 2026",
+      likes: 0,
     },
-    {
-      id: 4,
-      title: "Learning React Components",
-      excerpt: "Reusable components make applications easier to maintain.",
-      author: "Wilfred",
-      date: "Jan 12, 2026",
-    },
-  ];
+  ]);
+
+  function handleLike(id) {
+    setPosts((prevPosts) =>
+      prevPosts.map((post) =>
+        post.id === id
+          ? { ...post, likes: post.likes + 1 }
+          : post
+      )
+    );
+  }
+
+  function handleAddPost(newPost) {
+    const postToAdd = {
+      id: Date.now(),
+      title: newPost.title.trim(),
+      content: newPost.content.trim(),
+      author: "You",
+      date: new Date().toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      likes: 0,
+    };
+
+    setPosts((prevPosts) => [postToAdd, ...prevPosts]);
+  }
+
+  function handleDelete(id) {
+    setPosts((prevPosts) =>
+      prevPosts.filter((post) => post.id !== id)
+    );
+  }
+
+  const totalLikes = posts.reduce(
+    (sum, post) => sum + post.likes,
+    0
+  );
 
   return (
     <Layout>
       <h2>Latest Posts</h2>
 
-      {posts.map((post) => (
-        <PostCard key={post.id} {...post} />
-      ))}
+      <section className="counter-demo">
+        <h3>Part A: Like Button Practice</h3>
+        <LikeButton />
+      </section>
 
-      <div>
-        <Button text="Load more" />
-        <Button text="Delete" variant="danger" />
-        <Button />
-      </div>
+      <CreatePost onAddPost={handleAddPost} />
+
+      <Stats
+        postCount={posts.length}
+        totalLikes={totalLikes}
+      />
+
+      <PostList
+        posts={posts}
+        onLike={handleLike}
+        onDelete={handleDelete}
+      />
     </Layout>
   );
 }
